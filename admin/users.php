@@ -21,11 +21,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $role      = $_POST['role'];
     $parish_id = (int)$_POST['parish_id'];
     $password  = password_hash($_POST['password'], PASSWORD_DEFAULT);
-    $stmt = $conn->prepare("INSERT INTO users (name,email,password,role,parish_id,status,created_at) VALUES (?,?,?,?,?,'pending',NOW())");
-    $stmt->bind_param('ssssi', $name,$email,$password,$role,$parish_id);
-    $stmt->execute();
-    $flash = 'success:Staff account created and is pending approval.';
-    $action = 'list';
+    $check = $conn->prepare("SELECT id FROM users WHERE email=?");
+    $check->bind_param('s', $email);
+    $check->execute();
+    if ($check->get_result()->num_rows > 0) {
+      $flash = 'error:A user with that email already exists.';
+      $action = 'add';
+    } else {
+      $stmt = $conn->prepare("INSERT INTO users (name,email,password,role,parish_id,status,created_at) VALUES (?,?,?,?,?,'pending',NOW())");
+      $stmt->bind_param('ssssi', $name,$email,$password,$role,$parish_id);
+      $stmt->execute();
+      $flash = 'success:Staff account created and is pending approval.';
+      $action = 'list';
+    }
   }
   if ($act === 'approve_user') {
     $uid = (int)$_POST['id'];
@@ -44,12 +52,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email     = trim($_POST['email']);
     $role      = $_POST['role'];
     $parish_id = (int)$_POST['parish_id'];
-    $update_sql = "UPDATE users SET name=?, email=?, role=?, parish_id=? WHERE id=?";
-    $stmt = $conn->prepare($update_sql);
-    $stmt->bind_param('sssii', $name, $email, $role, $parish_id, $uid);
-    $stmt->execute();
-    $flash = 'success:User updated successfully.';
-    $action = 'list';
+    $check = $conn->prepare("SELECT id FROM users WHERE email=? AND id!=?");
+    $check->bind_param('si', $email, $uid);
+    $check->execute();
+    if ($check->get_result()->num_rows > 0) {
+      $flash = 'error:Another user with that email already exists.';
+      $action = 'list';
+    } else {
+      $update_sql = "UPDATE users SET name=?, email=?, role=?, parish_id=? WHERE id=?";
+      $stmt = $conn->prepare($update_sql);
+      $stmt->bind_param('sssii', $name, $email, $role, $parish_id, $uid);
+      $stmt->execute();
+      $flash = 'success:User updated successfully.';
+      $action = 'list';
+    }
   }
 
   if ($act === 'toggle_user') {

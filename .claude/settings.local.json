@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php -r 'require \"\"includes/db.php\"\"; $r=$conn->query\\(\"\"DESCRIBE payments\"\"\\); while\\($row=$r->fetch_assoc\\(\\)\\) echo $row[\"\"Field\"\"].\"\" - \"\".$row[\"\"Type\"\"].\"\"\\\\n\"\";')",
+      "Bash(php -l c:/xampp/htdocs/Parish_web/staff/payments.php)"
+    ]
+  }
+}
